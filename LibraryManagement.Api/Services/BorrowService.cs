@@ -9,7 +9,8 @@ using System.Data;
 
 namespace LibraryManagement.Api.Services;
 
-
+// All dependencies are added through interfaces through the constructor with is constructor injection and we are using the 
+// service collection for dependency inversion container, the dependency injection is satisfied through constructor
 public class BorrowService : IBorrowService 
 {
 

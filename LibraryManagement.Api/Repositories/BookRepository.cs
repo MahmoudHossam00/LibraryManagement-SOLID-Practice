@@ -9,6 +9,9 @@ namespace LibraryManagement.Api.Repositories;
 
 
 //this repository and all other repositories can perfectly do the work in place of its parent or interface, so i think liskov is applied, didnt find any liskov violations
+
+// All dependencies are added through interfaces through the constructor with is constructor injection and we are using the 
+// service collection for dependency inversion container, the dependency injection is satisfied through constructor
 public class BookRepository : IBookRepository
 {
     private readonly IDbConnection _db; 

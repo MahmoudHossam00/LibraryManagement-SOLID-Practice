@@ -8,6 +8,10 @@ using LibraryManagement.Api.Services.Interfaces;
 namespace LibraryManagement.Api.Services;
 
 //Doesnt violate SRP
+
+// All dependencies are added through interfaces through the constructor with is constructor injection and we are using the 
+// service collection for dependency inversion container, the dependency injection is satisfied through constructor
+
 public class BookService : IBookService 
 {
     private readonly IBookRepository _bookRepository;

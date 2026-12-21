@@ -5,6 +5,10 @@ using LibraryManagement.Api.Services.Interfaces;
 
 namespace LibraryManagement.Api.Services;
 // sounds like it doesnt violate SRP, but shouldnt it use both books repo and member repo
+
+
+// All dependencies are added through interfaces through the constructor with is constructor injection and we are using the 
+// service collection for dependency inversion container, the dependency injection is satisfied through constructor
 public class ReportsService : IReportsService 
 {
     private readonly IReportsRepository _reportsRepository;

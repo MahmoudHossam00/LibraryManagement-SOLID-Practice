@@ -3,6 +3,8 @@ using System.Data;
 
 namespace LibraryManagement.Api.Repositories
 {
+    // All dependencies are added through interfaces through the constructor with is constructor injection and we are using the 
+    // service collection for dependency inversion container, the dependency injection is satisfied through constructor
     public class TransactionHelper:ITransactionHelper
     {
         private readonly IDbConnection _db;

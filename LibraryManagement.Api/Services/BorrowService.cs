@@ -1,4 +1,5 @@
 ﻿using LibraryManagement.Api.DTOs;
+using LibraryManagement.Api.Helpers.Interfaces;
 using LibraryManagement.Api.Models;
 using LibraryManagement.Api.Repositories.Interfaces;
 using LibraryManagement.Api.Services.Interfaces;
@@ -11,6 +12,8 @@ namespace LibraryManagement.Api.Services;
 
 public class BorrowService : IBorrowService 
 {
+
+    private readonly IEnumerable<ICondition> _borrowConditions;
     //private readonly IDbConnection _db;
     // We replaced IDbConnection with transaction helper to avoid having multiple reasons to change, like if we changed db the code will change because
     // now the responsibility of applying transactions is following the transaction helper, not the borrow service, because transaction isnt the responsibility of
@@ -18,15 +21,19 @@ public class BorrowService : IBorrowService
     private readonly ITransactionHelper _transactionHelper;
     private readonly IBookRepository _bookRepository;
     private readonly IBorrowRepository _borrowRepository;
+    private readonly IMemberRepository _memberRepository;
 
-    public BorrowService(ITransactionHelper transactionHelper, IBookRepository bookRepository, IBorrowRepository borrowRepository) 
+    public BorrowService(IEnumerable<ICondition> borrowConditions,ITransactionHelper transactionHelper, IBookRepository bookRepository, IBorrowRepository borrowRepository, IMemberRepository memberRepository) 
     {
         _transactionHelper = transactionHelper;
         _bookRepository = bookRepository;
         _borrowRepository = borrowRepository;
+        _memberRepository = memberRepository;
+        _borrowConditions = borrowConditions;
     }
 
-
+    // for OCP if we try to add more conditions for borrowing, we will need to change this class, so its not ready for modicitaion
+    // we will make a method
     public async Task<BorrowResponseDto> BorrowBookAsync(BorrowRequestDto request) 
     {
         
@@ -36,9 +43,27 @@ public class BorrowService : IBorrowService
             var book = await _bookRepository.GetByIdAsync(request.BookId);
             if (book == null)
                 return new BorrowResponseDto { Success = false, Message = "Book not found." };
+            var member = await _memberRepository.GetByIdAsync(request.MemberId);
+            if (member == null)
+                return new BorrowResponseDto { Success = false, Message = "member not found." };
 
-            if (book.CopiesAvailable <= 0)
+            //if (book.CopiesAvailable <= 0)
+            //    return new BorrowResponseDto { Success = false, Message = "No copies available." };
+
+            // To Apply OCP, in case we are extending the conditions, we might need to add more conditions for borrowing, so we use interface for this
+            if (!book.isAvailableForBorrowing())
                 return new BorrowResponseDto { Success = false, Message = "No copies available." };
+            foreach (var rule in _borrowConditions)
+            {
+                if (!rule.isSatisfied(new BorrowParameters() { Book=book,Member=member}))
+                {
+                    return new BorrowResponseDto
+                    {
+                        Success = false,
+                        Message = rule.ErrorMessage
+                    };
+                }
+            }
 
             //await _borrowRepository.AddTransactionAsync(request);
 

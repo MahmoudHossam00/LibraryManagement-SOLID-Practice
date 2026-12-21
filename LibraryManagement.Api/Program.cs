@@ -1,3 +1,5 @@
+using LibraryManagement.Api.Helpers.Conditions;
+using LibraryManagement.Api.Helpers.Interfaces;
 using LibraryManagement.Api.Repositories;
 using LibraryManagement.Api.Repositories.Interfaces;
 using LibraryManagement.Api.Services;
@@ -16,7 +18,8 @@ builder.Services.AddControllers();
 //Helpers
 
 builder.Services.AddScoped<ITransactionHelper, TransactionHelper>();
-
+builder.Services.AddScoped<
+    ICondition, BookAvailabilityCondition>();
 // repository
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();

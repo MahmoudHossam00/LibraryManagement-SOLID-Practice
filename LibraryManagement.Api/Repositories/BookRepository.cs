@@ -5,6 +5,7 @@ using System.Data;
 
 namespace LibraryManagement.Api.Repositories;
 
+//IS dapper a violation to Open/Closed ? because i need to change it every time i add a column ?
 
 public class BookRepository : IBookRepository
 {

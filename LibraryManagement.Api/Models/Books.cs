@@ -11,4 +11,9 @@ public class Books
     public int PublishedYear { get; set; }
     public string Category { get; set; } = "";
     public int CopiesAvailable { get; set; }
+
+    public bool isAvailableForBorrowing()
+    {
+        return CopiesAvailable > 0;
+    }
 }

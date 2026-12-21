@@ -7,6 +7,8 @@ namespace LibraryManagement.Api.Repositories;
 
 //IS dapper a violation to Open/Closed ? because i need to change it every time i add a column ?
 
+
+//this repository and all other repositories can perfectly do the work in place of its parent or interface, so i think liskov is applied, didnt find any liskov violations
 public class BookRepository : IBookRepository
 {
     private readonly IDbConnection _db; 

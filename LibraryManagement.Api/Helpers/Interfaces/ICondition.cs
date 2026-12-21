@@ -1,5 +1,5 @@
 ﻿using LibraryManagement.Api.Models;
-
+// i didnt notice any violations of liskov rule in the interface we added
 namespace LibraryManagement.Api.Helpers.Interfaces
 {
     public interface ICondition

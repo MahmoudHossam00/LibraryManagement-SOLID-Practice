@@ -5,7 +5,7 @@ using LibraryManagement.Api.Services.Interfaces;
 
 namespace LibraryManagement.Api.Services;
 
-
+//Doesnt violate SRP
 public class BookService : IBookService 
 {
     private readonly IBookRepository _bookRepository;

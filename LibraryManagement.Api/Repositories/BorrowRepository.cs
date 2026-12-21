@@ -16,7 +16,7 @@ public class BorrowRepository : IBorrowRepository
         _db = db;
     }
 
-    public async Task<int> AddTransactionAsync(BorrowRequestDto request, IDbTransaction transaction) 
+    public async Task<int> AddTransactionAsync(BorrowRequestDto request, IDbTransaction? transaction = null) 
     {
         var sql = @"INSERT INTO BorrowTransactions (BookId, MemberId, BorrowDate, DueDate, FineAmount)
                 VALUES (@BookId, @MemberId, GETDATE(), @DueDate, 0)";
@@ -24,7 +24,7 @@ public class BorrowRepository : IBorrowRepository
     }
 
 
-    public async Task<int> ReturnBookAsync(int transactionId, IDbTransaction transaction) 
+    public async Task<int> ReturnBookAsync(int transactionId, IDbTransaction? transaction = null)  
     {
         var sql = "EXEC ReturnBook @TransactionId";
         return await _db.ExecuteAsync(
@@ -83,7 +83,7 @@ public class BorrowRepository : IBorrowRepository
     }
 
 
-    public async Task<BorrowTransactions?> GetByIdAsync(int transactionId, IDbTransaction transaction) 
+    public async Task<BorrowTransactions?> GetByIdAsync(int transactionId, IDbTransaction? transaction = null) 
     {
         var sql = @"SELECT bt.TransactionId, bt.BookId, bt.MemberId, bt.BorrowDate, bt.DueDate, bt.ReturnDate, bt.FineAmount,
                        b.BookId, b.Title, b.Author, b.Category, b.CopiesAvailable,

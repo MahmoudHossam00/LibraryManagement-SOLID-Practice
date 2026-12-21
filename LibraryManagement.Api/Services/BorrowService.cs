@@ -3,19 +3,25 @@ using LibraryManagement.Api.Models;
 using LibraryManagement.Api.Repositories.Interfaces;
 using LibraryManagement.Api.Services.Interfaces;
 using System.Data;
+//using System.Data.Common;
+//using System.Transactions;
 
 namespace LibraryManagement.Api.Services;
 
 
 public class BorrowService : IBorrowService 
 {
-    private readonly IDbConnection _db;
+    //private readonly IDbConnection _db;
+    // We replaced IDbConnection with transaction helper to avoid having multiple reasons to change, like if we changed db the code will change because
+    // now the responsibility of applying transactions is following the transaction helper, not the borrow service, because transaction isnt the responsibility of
+    // service and isnt the responsibility of repository
+    private readonly ITransactionHelper _transactionHelper;
     private readonly IBookRepository _bookRepository;
     private readonly IBorrowRepository _borrowRepository;
 
-    public BorrowService(IDbConnection db, IBookRepository bookRepository, IBorrowRepository borrowRepository) 
+    public BorrowService(ITransactionHelper transactionHelper, IBookRepository bookRepository, IBorrowRepository borrowRepository) 
     {
-        _db = db;
+        _transactionHelper = transactionHelper;
         _bookRepository = bookRepository;
         _borrowRepository = borrowRepository;
     }
@@ -23,62 +29,75 @@ public class BorrowService : IBorrowService
 
     public async Task<BorrowResponseDto> BorrowBookAsync(BorrowRequestDto request) 
     {
-        if (_db.State != ConnectionState.Open)
-            _db.Open();
-
-        using var transaction = _db.BeginTransaction();
+        
 
         try 
         {
-            var book = await _bookRepository.GetByIdAsync(request.BookId, transaction);
+            var book = await _bookRepository.GetByIdAsync(request.BookId);
             if (book == null)
                 return new BorrowResponseDto { Success = false, Message = "Book not found." };
 
             if (book.CopiesAvailable <= 0)
                 return new BorrowResponseDto { Success = false, Message = "No copies available." };
 
-            await _borrowRepository.AddTransactionAsync(request, transaction);
+            //await _borrowRepository.AddTransactionAsync(request);
 
             book.CopiesAvailable -= 1;
-            await _bookRepository.UpdateAsync(book, transaction);
-
-            transaction.Commit();
+            //await _bookRepository.UpdateAsync(book, transaction);
+            
+            //transactionsList.Add(_borrowRepository.AddTransactionAsync(request))
+            await _transactionHelper.ExecuteAsync(new List<Func<IDbTransaction, Task>>()
+            {
+                t=> _borrowRepository.AddTransactionAsync(request,t),
+                t=> _bookRepository.UpdateAsync(book,t)
+            });
             return new BorrowResponseDto { Success = true, Message = "Book borrowed successfully." };
         } catch (Exception ex) {
-            transaction.Rollback();
+            //transaction.Rollback();
             return new BorrowResponseDto { Success = false, Message = $"Error borrowing book: {ex.Message}" };
         }
     }
 
     public async Task<BorrowResponseDto> ReturnBookAsync(int transactionId) 
     {
-        if (_db.State != ConnectionState.Open)
-            _db.Open();
+        //if (_db.State != ConnectionState.Open)
+            //_db.Open();
 
-        using var transaction = _db.BeginTransaction();
+        //using var transaction = _db.BeginTransaction();
 
         try 
         {
             // Update return date and fine calculation
-            await _borrowRepository.ReturnBookAsync(transactionId, transaction);
+            //await _borrowRepository.ReturnBookAsync(transactionId, transaction);
 
             // Fetch transaction to get BookId (inside transaction)
-            var borrowTransaction = await _borrowRepository.GetByIdAsync(transactionId, transaction);
+            var borrowTransaction = await _borrowRepository.GetByIdAsync(transactionId);
 
             if (borrowTransaction == null)
                 return new BorrowResponseDto { Success = false, Message = "Transaction not found." };
 
             // Increment available copies (inside transaction)
-            var book = await _bookRepository.GetByIdAsync(borrowTransaction.BookId, transaction); // you can add overload if needed
-            if (book != null) {
-                book.CopiesAvailable += 1;
-                await _bookRepository.UpdateAsync(book, transaction);
+            var book = await _bookRepository.GetByIdAsync(borrowTransaction.BookId); // you can add overload if needed
+            if (book == null) {
+                return new BorrowResponseDto { Success = false, Message = "Book not found." };
+
+                
             }
 
-            transaction.Commit();
+            //Code refactored to bring error if the book is null
+
+            book.CopiesAvailable += 1;
+            //await _bookRepository.UpdateAsync(book, transaction);
+            await _transactionHelper.ExecuteAsync(new List<Func<IDbTransaction, Task>>()
+            {
+                t=>_borrowRepository.ReturnBookAsync(transactionId,t),
+                t=>_bookRepository.UpdateAsync(book,t)
+            });
+
+            //transaction.Commit();
             return new BorrowResponseDto { Success = true, Message = "Book returned successfully." };
         } catch (Exception ex) {
-            transaction.Rollback();
+            //transaction.Rollback();
             return new BorrowResponseDto { Success = false, Message = $"Error returning book: {ex.Message}" };
         }
     }

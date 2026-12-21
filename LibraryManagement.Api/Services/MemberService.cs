@@ -70,7 +70,7 @@ public class MemberService : IMemberService
     {
         return await _memberRepository.DeleteAsync(id);
     }
-
+    //Does this violate SRP ?
     public async Task<IEnumerable<MemberHistoryDto>> GetBorrowHistoryAsync(int memberId) 
     {
         return await _memberRepository.GetBorrowHistoryAsync(memberId);

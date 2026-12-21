@@ -4,7 +4,7 @@ using LibraryManagement.Api.Repositories.Interfaces;
 using LibraryManagement.Api.Services.Interfaces;
 
 namespace LibraryManagement.Api.Services;
-
+// sounds like it doesnt violate SRP, but shouldnt it use both books repo and member repo
 public class ReportsService : IReportsService 
 {
     private readonly IReportsRepository _reportsRepository;

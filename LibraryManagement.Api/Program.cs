@@ -13,11 +13,16 @@ builder.Services.AddControllers();
 
 
 // Dependency Injection 
+//Helpers
+
+builder.Services.AddScoped<ITransactionHelper, TransactionHelper>();
+
 // repository
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IBorrowRepository, BorrowRepository>();
 builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
+
 
 // services
 builder.Services.AddScoped<IBookService, BookService>();

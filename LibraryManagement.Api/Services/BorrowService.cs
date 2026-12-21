@@ -51,16 +51,16 @@ public class BorrowService : IBorrowService
             //    return new BorrowResponseDto { Success = false, Message = "No copies available." };
 
             // To Apply OCP, in case we are extending the conditions, we might need to add more conditions for borrowing, so we use interface for this
-            if (!book.isAvailableForBorrowing())
-                return new BorrowResponseDto { Success = false, Message = "No copies available." };
-            foreach (var rule in _borrowConditions)
+            //if (!book.isAvailableForBorrowing())
+            //    return new BorrowResponseDto { Success = false, Message = "No copies available." }; // this violates ocp but we forgot to change it
+            foreach (var condition in _borrowConditions)
             {
-                if (!rule.isSatisfied(new BorrowParameters() { Book=book,Member=member}))
+                if (!condition.isSatisfied(new BorrowParameters() { Book=book,Member=member}))
                 {
                     return new BorrowResponseDto
                     {
                         Success = false,
-                        Message = rule.ErrorMessage
+                        Message = condition is IErrorMessage conditionwithmsg?  conditionwithmsg.ErrorMessage : "Unknown Error" 
                     };
                 }
             }
